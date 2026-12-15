@@ -5,20 +5,28 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-const GURUPAY_API_KEY = process.env.GURUPAY_API_KEY;
-const GURUPAY_API_URL = process.env.GURUPAY_API_URL || "https://api.gurupay.com/v1/orders";
+const GURUPAY_API_KEY = (process.env.GURUPAY_API_KEY || "").trim();
+const GURUPAY_API_URL = (
+  process.env.GURUPAY_API_URL || "https://api.gurupay.example.com/v1/orders"
+).trim();
 
 app.get("/", (req, res) => {
-  res.json({ status: "ok", service: "gurupay-backend" });
+  res.json({
+    status: "ok",
+    service: "gurupay-backend",
+    hasApiKey: Boolean(GURUPAY_API_KEY)
+  });
 });
 
 app.post("/create-order", async (req, res) => {
   try {
     if (!GURUPAY_API_KEY) {
-      return res.status(500).json({ error: "GURUPAY_API_KEY missing in Render Environment" });
+      return res.status(500).json({
+        error: "GURUPAY_API_KEY missing in Render Environment"
+      });
     }
 
-    const { order_amount, customer_phone, customer_email } = req.body;
+    const { order_amount, customer_phone, customer_email } = req.body || {};
     const amount = Number(order_amount) || 99;
 
     const response = await fetch(GURUPAY_API_URL, {
@@ -46,14 +54,20 @@ app.post("/create-order", async (req, res) => {
       data?.data?.url;
 
     if (response.ok && paymentUrl) {
-      return res.json({ payment_url: paymentUrl, raw: data });
+      return res.json({
+        payment_url: paymentUrl,
+        raw: data
+      });
     }
 
     return res.status(response.status || 400).json({
-      error: data.message || data.error || "Failed to create payment link from GuruPay"
+      error: data.message || data.error || "Failed to create order",
+      raw: data
     });
   } catch (err) {
-    return res.status(500).json({ error: err.message || "Server error" });
+    return res.status(500).json({
+      error: err.message || "Internal server error"
+    });
   }
 });
 
