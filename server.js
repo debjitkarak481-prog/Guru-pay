@@ -5,9 +5,9 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-const GURUPAY_API_KEY = (gurukey_4a159435be328c528da973e7 || "").trim();
+const GURUPAY_API_KEY = "gurukey_4a159435be328c528da973e7";
 const GURUPAY_API_URL = (
-  process.env.GURUPAY_API_URL || "https://api.gurupay.example.com/v1/orders"
+  process.env.GURUPAY_API_URL || "https://gurupaygateway.com/api/v1/orders"
 ).trim();
 
 app.get("/", (req, res) => {
@@ -20,12 +20,6 @@ app.get("/", (req, res) => {
 
 app.post("/create-order", async (req, res) => {
   try {
-    if (!GURUPAY_API_KEY) {
-      return res.status(500).json({
-        error: "GURUPAY_API_KEY missing in Render Environment"
-      });
-    }
-
     const { order_amount, customer_phone, customer_email } = req.body || {};
     const amount = Number(order_amount) || 99;
 
