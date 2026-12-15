@@ -5,7 +5,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-const GURUPAY_API_KEY = (process.env.GURUPAY_API_KEY || "").trim();
+const GURUPAY_API_KEY = (gurukey_4a159435be328c528da973e7 || "").trim();
 const GURUPAY_API_URL = (
   process.env.GURUPAY_API_URL || "https://api.gurupay.example.com/v1/orders"
 ).trim();
