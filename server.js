@@ -7,7 +7,7 @@ app.use(express.json());
 
 const GURUPAY_API_KEY = "gurukey_4a159435be328c528da973e7";
 const GURUPAY_API_URL = (
-  process.env.GURUPAY_API_URL || "https://gurupaygateway.com/api/v1/orders"
+  const GURUPAY_API_URL = (process.env.GURUPAY_API_URL || "https://gurupaygateway.com/api/v1/orders").trim();
 ).trim();
 
 app.get("/", (req, res) => {
